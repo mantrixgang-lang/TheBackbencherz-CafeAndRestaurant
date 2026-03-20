@@ -1,0 +1,162 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Backbencherz Cafe</title>
+
+<link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;500;700&display=swap" rel="stylesheet">
+
+<style>
+body{margin:0;font-family:Poppins;background:#0a0a0a;color:white;}
+
+.hero{text-align:center;padding:60px;background:black;}
+.hero h1{color:#ffd700;}
+
+.menu{
+display:grid;
+grid-template-columns:repeat(auto-fit,minmax(250px,1fr));
+gap:20px;
+padding:20px;
+}
+
+.card{
+background:#111;
+border-radius:15px;
+overflow:hidden;
+}
+
+.card img{
+width:100%;
+height:150px;
+object-fit:cover;
+}
+
+.card h3{margin:10px;color:#ffd700;}
+.card p{margin:10px;}
+
+.btn{
+background:#ffd700;
+border:none;
+padding:10px;
+margin:10px;
+width:90%;
+cursor:pointer;
+}
+
+.cart{
+position:fixed;
+bottom:0;
+width:100%;
+background:black;
+padding:10px;
+display:flex;
+justify-content:space-between;
+}
+</style>
+</head>
+
+<body>
+
+<div class="hero">
+<h1>Backbencherz Cafe</h1>
+<p>Order Directly & Save More</p>
+</div>
+
+<div class="menu" id="menu"></div>
+
+<div class="cart">
+<div id="total">₹0</div>
+<div>
+<button class="btn" onclick="checkout()">WhatsApp</button>
+<button class="btn" onclick="payUPI()">UPI</button>
+<button class="btn" onclick="cod()">COD</button>
+</div>
+</div>
+
+<script>
+
+let cart = JSON.parse(localStorage.getItem("cart")) || {};
+let menu = JSON.parse(localStorage.getItem("menu")) || [];
+
+function loadMenu(){
+let html="";
+menu.forEach(item=>{
+html+=`
+<div class="card">
+<img src="${item.image}">
+<h3>${item.name}</h3>
+<p>₹${item.price}</p>
+<button class="btn" onclick="addItem('${item.name}',${item.price})">Add</button>
+</div>
+`;
+});
+document.getElementById("menu").innerHTML=html;
+}
+
+function saveCart(){
+localStorage.setItem("cart",JSON.stringify(cart));
+}
+
+function addItem(name,price){
+if(cart[name]) cart[name].qty++;
+else cart[name]={price:price,qty:1};
+updateCart();
+}
+
+function updateCart(){
+let total=0;
+for(let i in cart){
+total+=cart[i].price*cart[i].qty;
+}
+document.getElementById("total").innerText="₹"+total;
+saveCart();
+}
+
+function saveOrder(order,total){
+let orders=JSON.parse(localStorage.getItem("orders"))||[];
+orders.push({order,total,date:new Date()});
+localStorage.setItem("orders",JSON.stringify(orders));
+}
+
+function checkout(){
+let msg="Order:%0A";
+let total=0;
+let order=[];
+
+for(let i in cart){
+let q=cart[i].qty;
+let p=cart[i].price;
+total+=q*p;
+
+msg+=`${i} x ${q} - ₹${q*p}%0A`;
+order.push({i,q,p});
+}
+
+msg+="Total: ₹"+total;
+
+saveOrder(order,total);
+
+window.open("https://wa.me/918218225663?text="+msg);
+}
+
+function payUPI(){
+let total=0;
+for(let i in cart){
+total+=cart[i].qty*cart[i].price;
+}
+window.location.href=`upi://pay?pa=yourupi@upi&pn=BackbencherzCafe&am=${total}&cu=INR`;
+}
+
+function cod(){
+alert("Order placed successfully!");
+checkout();
+}
+
+loadMenu();
+updateCart();
+
+</script>
+
+</body>
+</html>

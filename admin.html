@@ -1,0 +1,71 @@
+<!DOCTYPE html>
+<html>
+<head>
+<title>Admin Panel</title>
+
+<style>
+body{background:#0a0a0a;color:white;text-align:center;font-family:Poppins;}
+input{padding:10px;margin:5px;width:200px;}
+button{padding:10px;background:#ffd700;border:none;cursor:pointer;}
+.card{background:#111;margin:10px;padding:10px;}
+</style>
+</head>
+
+<body>
+
+<h1>Admin Panel</h1>
+
+<input id="name" placeholder="Item Name">
+<input id="price" placeholder="Price">
+<input id="image" placeholder="Image URL">
+
+<br>
+<button onclick="addItem()">Add Item</button>
+
+<h2>Menu Items</h2>
+<div id="menu"></div>
+
+<script>
+
+let menu = JSON.parse(localStorage.getItem("menu")) || [];
+
+function save(){
+localStorage.setItem("menu",JSON.stringify(menu));
+}
+
+function addItem(){
+menu.push({
+name:document.getElementById("name").value,
+price:document.getElementById("price").value,
+image:document.getElementById("image").value
+});
+save();
+show();
+}
+
+function removeItem(i){
+menu.splice(i,1);
+save();
+show();
+}
+
+function show(){
+let html="";
+menu.forEach((item,i)=>{
+html+=`
+<div class="card">
+<img src="${item.image}" width="100"><br>
+${item.name} - ₹${item.price}<br>
+<button onclick="removeItem(${i})">Delete</button>
+</div>
+`;
+});
+document.getElementById("menu").innerHTML=html;
+}
+
+show();
+
+</script>
+
+</body>
+</html>
